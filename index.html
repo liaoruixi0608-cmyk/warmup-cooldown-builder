@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warm-Up &amp; Cool-Down Builder</title>
+<meta name="description" content="Ready-to-follow warm-up and cool-down routines for UM students.">
+<meta name="theme-color" content="#ffffff">
+<style>
+:root {
+  --bg: #ffffff; --fg: #141414; --muted: #555555; --line: #d6d6d6; --card: #f4f4f1;
+  --warm: #b4400f; --cool: #1f4fc9; --accent: var(--warm); --on-accent: #ffffff; --alert: #a11d1d;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121212; --fg: #f2f2f2; --muted: #b8b8b8; --line: #3a3a3a; --card: #1e1e1e;
+          --warm: #f39058; --cool: #86a8ff; --on-accent: #121212; --alert: #ff8f8f; }
+}
+body.cool { --accent: var(--cool); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+       font: 17px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+main { max-width: 480px; margin: 0 auto; padding: 12px 16px calc(24px + env(safe-area-inset-bottom)); }
+a { color: inherit; }
+h1 { font-size: 1.55rem; line-height: 1.2; margin: 6px 0 6px; }
+h1:focus { outline: none; }
+h2 { font-size: 1.2rem; margin: 28px 0 8px; }
+p { margin: 0 0 12px; }
+.sub { color: var(--muted); margin-bottom: 20px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.top a { display: inline-flex; align-items: center; min-height: 44px; padding-right: 12px; font-weight: 600; text-decoration: none; }
+.step { color: var(--muted); font-size: 0.85rem; }
+
+.btn { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 56px;
+       padding: 12px 18px; margin: 0 0 12px; border: 2px solid transparent; border-radius: 14px;
+       background: var(--accent); color: var(--on-accent); font: inherit; font-size: 1.1rem; font-weight: 700;
+       text-align: left; text-decoration: none; cursor: pointer; }
+.btn small { font-size: 0.85rem; font-weight: 400; opacity: 0.92; }
+.btn.warm { background: var(--warm); }
+.btn.cool { background: var(--cool); }
+.btn.choice { background: var(--bg); color: var(--fg); border-color: var(--line); }
+.btn.choice small { color: var(--muted); opacity: 1; }
+.btn.center { align-items: center; text-align: center; }
+.btn:active { transform: scale(0.99); }
+.sticky { position: sticky; bottom: 0; padding: 10px 0 2px; background: var(--bg); }
+.sticky .btn { margin: 0; }
+
+.safety { border-left: 4px solid var(--alert); background: var(--card); border-radius: 8px;
+          padding: 10px 12px; font-size: 0.92rem; margin: 20px 0; }
+.links { text-align: center; margin-top: 8px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; }
+
+.phase { background: var(--card); border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; }
+.phase-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 1.08rem; }
+.phase .why { margin: 6px 0 4px; }
+.hint, .cite { color: var(--muted); font-size: 0.9rem; }
+.hint { margin-bottom: 6px; }
+.moves { margin: 6px 0 0; padding-left: 20px; }
+.moves li { margin-bottom: 2px; }
+.tag { color: var(--muted); font-size: 0.85rem; }
+
+/* follow-along player */
+.player { display: flex; flex-direction: column; min-height: calc(100vh - 36px); min-height: calc(100dvh - 36px); }
+.p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.p-phase { color: var(--muted); font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.p-top button, .p-top a { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px;
+       background: var(--bg); color: var(--fg); font: inherit; font-size: 0.85rem; text-decoration: none;
+       display: inline-flex; align-items: center; white-space: nowrap; }
+.p-tools { display: flex; gap: 6px; }
+.progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0 14px; }
+.progress > i { display: block; height: 100%; background: var(--accent); }
+.ex-name { font-size: 1.75rem; font-weight: 800; line-height: 1.15; margin: 2px 0 10px; }
+.cues { padding-left: 22px; margin: 0 0 10px; font-size: 1.06rem; }
+.cues li { margin-bottom: 6px; }
+.caution { font-size: 0.92rem; color: var(--alert); }
+.dock { position: sticky; bottom: 0; margin-top: auto; background: var(--bg); padding: 4px 0 calc(2px + env(safe-area-inset-bottom)); }
+.status { text-align: center; font-weight: 800; font-size: 1.2rem; color: var(--accent); min-height: 1.6em; margin: 0; }
+.timer { text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1;
+         font-size: clamp(3rem, min(26vw, 15vh), 7.5rem); margin: 2px 0 6px; border-radius: 12px; }
+.timer.small { font-size: clamp(2.5rem, min(18vw, 11vh), 5rem); }
+.player.flash .timer { animation: cue-flash 0.7s ease-out; }
+@keyframes cue-flash { from { background: var(--accent); color: var(--on-accent); } to { background: transparent; } }
+.wake-note { font-size: 0.85rem; color: var(--muted); border: 1px dashed var(--line); border-radius: 8px; padding: 6px 10px; }
+.controls { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 10px; margin: 10px 0; }
+.controls button { min-height: 60px; border-radius: 14px; border: 2px solid var(--line); background: var(--bg);
+       color: var(--fg); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; padding: 0 6px; }
+.controls button.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.controls button:disabled { opacity: 0.35; cursor: default; }
+.next { color: var(--muted); text-align: center; margin-bottom: 6px; }
+.player .safety { margin: 6px 0 0; font-size: 0.82rem; padding: 8px 10px; }
+.kicker { color: var(--muted); font-weight: 700; margin: 12px 0 0; }
+
+/* science / about */
+.prose h2 { border-top: 1px solid var(--line); padding-top: 18px; }
+.refs { padding-left: 0; list-style: none; font-size: 0.9rem; }
+.refs li { margin-bottom: 10px; padding-left: 1.5em; text-indent: -1.5em; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+
+<template id="science">
+<h1>The science</h1>
+<p class="sub">Why the routines look the way they do, and what they can and cannot do.</p>
+
+<h2>Why this tool</h2>
+<p>Studies of amateur golfers show how often warm-ups are skipped or kept very short: only about half did any warm-up, mostly just a few practice swings, and over 70% said they seldom or never warmed up; common reasons were thinking it unnecessary, lack of time and lack of motivation (Fradkin et al., 2001, 2003). This tool offers ready-made routines, including a 5-minute option for days when time is short.</p>
+<p>Warming up is worth the effort: across 32 studies, it improved performance in 79% of the outcomes examined (Fradkin et al., 2010).</p>
+
+<h2>How a warm-up is built</h2>
+<p>Each warm-up moves from general to specific in three phases.</p>
+<div data-phases="warmup"></div>
+<p>How hard and how long a warm-up should be depends on what comes next. A short, activity-specific part can add benefit, while an overly demanding warm-up may hurt performance (Bishop, 2003b; McGowan et al., 2015). That is why each routine starts easy, builds up gradually and ends with moves from your own session.</p>
+
+<h2>Stretching before exercise</h2>
+<p>Holding a static stretch for 60 seconds or more per muscle caused larger short-term drops in performance than shorter stretches, while dynamic stretching gave small gains (Behm et al., 2016). Controlled dynamic stretches are a suitable choice when you need range of motion as well as force or power (Opplert &amp; Babault, 2018). So the warm-ups here use dynamic moves, and static stretches are kept for the cool-down. Each hold lasts 20–30 seconds, within the 10–30 seconds recommended for most adults (Garber et al., 2011).</p>
+
+<h2>How a cool-down is built</h2>
+<div data-phases="cooldown"></div>
+
+<h2>What this tool does not claim</h2>
+<p><strong>It does not promise fewer injuries.</strong> In a trial with recreational runners, a warm-up, cool-down and stretching programme did not reduce injuries over 16 weeks, although it improved what the runners knew (van Mechelen et al., 1993). Structured warm-up programmes have reduced lower-limb injuries in some team sports, but mostly in young athletes (Herman et al., 2012).</p>
+<p><strong>It does not promise less soreness.</strong> An active cool-down may help heart rate and breathing recover sooner, but it mostly does not reduce muscle soreness (Van Hooren &amp; Peake, 2018).</p>
+
+<h2>Why bodyweight and self-guided</h2>
+<p>Warm-ups that need no equipment have reduced lower-limb injuries (Herman et al., 2012), and a warm-up programme done without supervision worked as well as a supervised one (Emery et al., 2022). Those were structured neuromuscular programmes studied in young team-sport athletes; the routines in this tool are different and have not been tested for injury outcomes. What they share is the format: almost every move needs only your body weight and, at most, a wall or bench (the gym warm-up ends with a light set of your own first exercise), and you can follow them on your own.</p>
+
+<h2>Safety</h2>
+<p>Exercise guidelines for healthy adults recommend progressing gradually (Garber et al., 2011). Each routine here starts easy and builds up step by step. Stop if you feel pain, dizziness or chest discomfort. This tool gives general guidance only and is not medical advice.</p>
+
+<h2>References</h2>
+<ol class="refs" data-refs></ol>
+</template>
+
+<script id="logic">
+/* ==========================================================================
+   DATA + LOGIC (no DOM). Edit the exercise library in EXERCISES below.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const SESSIONS = [
+    { id: 'running', label: 'Running' },
+    { id: 'gym', label: 'Gym strength training' },
+    { id: 'badminton', label: 'Badminton' },
+    { id: 'football', label: 'Football / futsal' },
+    { id: 'hiit', label: 'HIIT / circuit' },
+  ];
+
+  const PHASES = {
+    raise: {
+      name: 'Raise',
+      why: 'Gradually raises heart rate and muscle temperature, which helps muscles work more efficiently.',
+      cite: 'Bishop, 2003a; McGowan et al., 2015',
+      intensity: 'Easy to moderate: breathing faster, but you can still talk.',
+    },
+    mobilise: {
+      name: 'Mobilise & activate',
+      why: 'Dynamic stretches move joints through their range without the short-term performance drop linked to long static stretches.',
+      cite: 'Behm et al., 2016; Opplert & Babault, 2018',
+      intensity: 'Controlled, gradually bigger range.',
+    },
+    prepare: {
+      name: 'Prepare',
+      why: 'Rehearses the movements of your session so your body is ready for that specific activity.',
+      cite: 'Bishop, 2003b; McGowan et al., 2015',
+      intensity: "Build up gradually; don't go all-out.",
+    },
+    easedown: {
+      name: 'Ease down',
+      why: 'Lowering intensity gradually may help your heart rate and breathing return towards resting levels.',
+      cite: 'Van Hooren & Peake, 2018',
+      intensity: 'Very easy: let your breathing slow down.',
+    },
+    stretch: {
+      name: 'Stretch',
+      why: 'Short static stretches temporarily increase range of motion. They are not expected to prevent next-day soreness.',
+      cite: 'Behm et al., 2016; Van Hooren & Peake, 2018',
+      intensity: 'Gentle tension, never pain. Breathe slowly.',
+    },
+  };
+
+  // Phase durations in seconds (placeholders until the full texts are read).
+  const PLANS = {
+    warmup: {
+      quick: [['raise', 120], ['mobilise', 120], ['prepare', 60]],
+      standard: [['raise', 180], ['mobilise', 240], ['prepare', 180]],
+    },
+    cooldown: {
+      standard: [['easedown', 120], ['stretch', 180]],
+    },
+  };
+
+  // Exercise library. Order = priority: each phase takes moves from the top
+  // until its time is filled. standardOnly moves are left out of Quick.
+  const EXERCISES = [
+    // ---------- RAISE (all sessions) ----------
+    { id: 'march', name: 'March on the spot', phase: 'raise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Stand tall and march on the spot, lifting your knees to a comfortable height.', 'Swing your arms naturally and breathe steadily.'] },
+    { id: 'side-steps', name: 'Side steps with arm swings', phase: 'raise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Step side to side with soft knees, two steps each way.', 'Swing your arms across your body as you step.'] },
+    { id: 'heel-digs', name: 'Heel digs with arm reach', phase: 'raise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Tap one heel forward on the floor, then the other, at a steady rhythm.', 'Reach both arms forward each time a heel taps.'] },
+    { id: 'easy-jog', name: 'Easy jog on the spot', phase: 'raise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Jog lightly on the spot, landing softly on the balls of your feet.', 'Keep the pace easy enough to hold a conversation.'] },
+    { id: 'step-jacks', name: 'Step jacks', phase: 'raise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Step one foot out to the side while raising both arms overhead.', 'Step back in and repeat to the other side. No jumping needed.'] },
+    { id: 'knee-lifts', name: 'Knee lifts with arm pull-down', phase: 'raise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Raise both arms overhead, then lift one knee towards hip height as you pull your arms down to it.', 'Alternate legs at a steady, comfortable pace.'] },
+
+    // ---------- MOBILISE & ACTIVATE ----------
+    // Order matters: Quick takes the first 2 min, Standard the first 4 min.
+    { id: 'arm-circles', name: 'Arm circles', phase: 'mobilise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Stand tall with your arms out to the sides.', 'Make small forward circles that slowly get bigger; reverse direction halfway.'] },
+    { id: 'leg-swings-fb', name: 'Leg swings (front to back)', phase: 'mobilise', sessions: 'all', seconds: 30, sides: true,
+      cues: ['Hold a wall or post for balance.', 'Swing one leg forward and back, gradually increasing the range.', 'Keep your upper body tall and still.'] },
+    { id: 'leg-swings-side', name: 'Leg swings (side to side)', phase: 'mobilise', sessions: ['running', 'badminton', 'football'], seconds: 30, sides: true,
+      cues: ['Face a wall and rest both hands on it.', 'Swing one leg across your body and out to the side, gradually going wider.'] },
+    { id: 'arm-swings', name: 'Open-and-cross arm swings', phase: 'mobilise', sessions: ['gym', 'badminton', 'hiit'], seconds: 30, sides: false,
+      cues: ['Swing both arms out wide to open your chest.', 'Then swing them across your chest in a gentle hug, alternating which arm is on top.'] },
+    { id: 'trunk-rotations', name: 'Trunk rotations', phase: 'mobilise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Stand with feet shoulder-width apart and arms bent in front of your chest.', 'Turn your upper body slowly left and right, letting your hips follow a little.'] },
+    { id: 'lunge-twist', name: 'Walking lunge with twist', phase: 'mobilise', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Step forward into a comfortable lunge, keeping your front knee over your foot.', 'Turn your chest towards the front leg, then step through to the other side.'],
+      caution: 'Keep the lunge shallow if your knees feel uncomfortable.' },
+    { id: 'hip-circles', name: 'Hip circles', phase: 'mobilise', sessions: ['running', 'hiit'], seconds: 30, sides: false,
+      cues: ['Put your hands on your hips, feet shoulder-width apart.', 'Draw slow, wide circles with your hips; change direction halfway.'] },
+    { id: 'open-gate', name: 'Open and close the gate', phase: 'mobilise', sessions: ['football'], seconds: 30, sides: false,
+      cues: ['Lift one knee to hip height and rotate it out to the side, then put the foot down.', 'Alternate legs; do the movement in reverse (out to in) for the second half.'] },
+    { id: 'inchworm', name: 'Inchworm walk-out', phase: 'mobilise', sessions: ['gym', 'hiit'], seconds: 30, sides: false,
+      cues: ['From standing, bend forward and walk your hands out to a plank.', 'Walk your hands back towards your feet and roll up slowly.'],
+      caution: 'Bend your knees as much as you need.' },
+    { id: 'calf-raises', name: 'Calf raises', phase: 'mobilise', sessions: ['running', 'badminton', 'football'], seconds: 30, sides: false,
+      cues: ['Stand with feet hip-width apart; hold something for balance if needed.', 'Rise onto your toes, then lower your heels slowly.'] },
+    { id: 'wall-slides', name: 'Wall slides', phase: 'mobilise', sessions: ['gym'], seconds: 30, sides: false,
+      cues: ['Stand with your back against a wall and your arms in a "W" shape against it.', 'Slide your arms up into a "Y", then back down, keeping them close to the wall.'] },
+    { id: 'wrist-circles', name: 'Wrist circles', phase: 'mobilise', sessions: ['badminton'], seconds: 30, sides: false,
+      cues: ['Hold your arms in front of you and make loose fists.', 'Circle your wrists slowly in both directions.'] },
+    { id: 'knee-hugs', name: 'Walking knee hugs', phase: 'mobilise', sessions: ['running', 'football'], seconds: 30, sides: false,
+      cues: ['Take a step, then pull the other knee gently towards your chest.', 'Release, step forward, and repeat on the other leg.'] },
+    { id: 'glute-bridges', name: 'Glute bridges', phase: 'mobilise', sessions: ['gym', 'hiit'], seconds: 30, sides: false,
+      cues: ['Lie on your back with knees bent and feet flat on the floor.', 'Squeeze your glutes to lift your hips, pause, then lower slowly.'] },
+
+    // ---------- PREPARE (session-specific) ----------
+    // Quick uses the moves without standardOnly; Standard uses all of them, in this order.
+    { id: 'high-knees', name: 'Easy high knees', phase: 'prepare', sessions: ['running'], seconds: 30, sides: false,
+      cues: ['Jog on the spot or forward, lifting your knees a little higher than usual.', 'Stay light and relaxed; this is not a sprint.'] },
+    { id: 'butt-kicks', name: 'Butt kicks', phase: 'prepare', sessions: ['running'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Jog slowly, bringing your heels up towards your bottom.', 'Keep your knees pointing down and your arms relaxed.'] },
+    { id: 'a-skips', name: 'A-skips', phase: 'prepare', sessions: ['running'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Skip forward, driving one knee up while the other foot pushes off the ground.', 'Keep it rhythmic and light; march through it first if skipping feels awkward.'] },
+    { id: 'lateral-shuffle-run', name: 'Lateral shuffles', phase: 'prepare', sessions: ['running'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Shuffle sideways for a few steps without crossing your feet.', 'Change direction and shuffle back.'] },
+    { id: 'build-up-1', name: 'Build-up run (easy to steady)', phase: 'prepare', sessions: ['running'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Run about 40 m, starting easy and gradually speeding up to a steady pace.', 'Walk back to the start. If space is tight, jog on the spot and gradually quicken your steps.'] },
+    { id: 'build-up-2', name: 'Build-up run (steady to brisk)', phase: 'prepare', sessions: ['running'], seconds: 30, sides: false,
+      cues: ['Run about 40 m, building to a brisk pace that is still well below a sprint.', 'Walk back to the start. If space is tight, jog on the spot and gradually quicken your steps.'] },
+
+    { id: 'bw-squats', name: 'Bodyweight squats', phase: 'prepare', sessions: ['gym', 'hiit'], seconds: 30, sides: false,
+      cues: ['Stand with feet shoulder-width apart, arms out in front.', 'Sit back and down to a comfortable depth, then stand up tall. Move slowly and with control.'] },
+    { id: 'incline-pushups', name: 'Incline push-ups', phase: 'prepare', sessions: ['gym', 'hiit'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Place your hands on a bench, box or wall, slightly wider than your shoulders.', 'Lower your chest towards it with a straight body, then push back up.'] },
+    { id: 'reverse-lunges', name: 'Reverse lunges', phase: 'prepare', sessions: ['gym', 'hiit'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Step one foot back and lower into a comfortable lunge.', 'Push through your front foot to stand up; alternate legs.'],
+      caution: 'Keep the lunge shallow if your knees feel uncomfortable.' },
+    { id: 'hip-hinge', name: 'Hip hinges', phase: 'prepare', sessions: ['gym'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Stand with hands on your hips and knees slightly bent.', 'Push your hips back and lean your chest forward with a flat back, then stand tall.'] },
+    { id: 'bird-dog', name: 'Bird dog', phase: 'prepare', sessions: ['gym'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Kneel on all fours with hands under shoulders.', 'Reach one arm forward and the opposite leg back, pause, then switch.'] },
+    { id: 'light-set', name: 'Light set of your first lift', phase: 'prepare', sessions: ['gym'], seconds: 30, sides: false,
+      cues: ['Do one set of your first exercise with a weight that feels easy.', 'Move slowly and focus on good technique before adding weight.'] },
+    { id: 'slow-climbers', name: 'Slow mountain climbers', phase: 'prepare', sessions: ['hiit'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Start in a plank with hands under shoulders (hands on a bench makes it easier).', 'Bring one knee towards your chest, then the other, at a slow, controlled pace.'] },
+    { id: 'step-skaters', name: 'Step skaters', phase: 'prepare', sessions: ['hiit'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Step wide to one side and bring the other foot behind you, swinging your arms.', 'Step across to the other side. Keep it controlled; no jumping needed.'] },
+    { id: 'practice-round', name: 'Practice round', phase: 'prepare', sessions: ['hiit'], seconds: 30, sides: false,
+      cues: ['Do your first interval exercise for 20 seconds at an easy effort.', 'Use the last 10 seconds to rest and get ready to start.'] },
+
+    { id: 'split-step', name: 'Split-step bounces', phase: 'prepare', sessions: ['badminton'], seconds: 30, sides: false,
+      cues: ['Stand in your ready position, feet a little wider than your shoulders.', 'Do small, light hops and land on both feet, as if reacting to a shot.'] },
+    { id: 'shadow-clears', name: 'Shadow overhead swings', phase: 'prepare', sessions: ['badminton'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['With or without a racket, copy an overhead clear at half speed.', 'Turn your trunk and reach high; build up the speed gradually.'] },
+    { id: 'front-lunges-bad', name: 'Front-court lunges', phase: 'prepare', sessions: ['badminton'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['From the centre, step and lunge towards a front corner, then push back.', 'Alternate corners, keeping the lunge comfortable.'] },
+    { id: 'side-shuffles-bad', name: 'Side-to-side shuffles', phase: 'prepare', sessions: ['badminton'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Shuffle sideways across the court without crossing your feet.', 'Stay low and light, then shuffle back.'] },
+    { id: 'chasse-back', name: 'Back-court chassé steps', phase: 'prepare', sessions: ['badminton'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['From the centre, move to a back corner with sideways chassé steps.', 'Copy a shot, then move back to the centre. Alternate corners.'] },
+    { id: 'four-corners', name: 'Four-corner shadow footwork', phase: 'prepare', sessions: ['badminton'], seconds: 30, sides: false,
+      cues: ['Move from the centre to each corner of the court and back.', "Build up your speed gradually, but don't go all-out."] },
+
+    { id: 'side-shuffles-fb', name: 'Side shuffles', phase: 'prepare', sessions: ['football'], seconds: 30, sides: false,
+      cues: ['Shuffle sideways for about 10 m without crossing your feet.', 'Change direction and shuffle back, staying on the balls of your feet.'] },
+    { id: 'backward-jog', name: 'Backward jog', phase: 'prepare', sessions: ['football'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Jog backwards slowly, staying on the balls of your feet.', 'Check behind you first and keep the space clear.'] },
+    { id: 'zigzag-jog', name: 'Zig-zag jog', phase: 'prepare', sessions: ['football'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Jog forward in a zig-zag, changing direction every few steps.', 'Plant your outside foot and push off smoothly.'] },
+    { id: 'passing-swings', name: 'Gentle passing swings', phase: 'prepare', sessions: ['football'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Swing your kicking leg through as if making a short pass.', 'Keep it gentle and alternate legs; pass a ball with a partner if you have one.'] },
+    { id: 'build-up-fb', name: 'Build-up run', phase: 'prepare', sessions: ['football'], seconds: 30, sides: false, standardOnly: true,
+      cues: ['Run about 20 m, starting easy and gradually speeding up.', 'Walk back to the start and repeat.'] },
+    { id: 'change-direction', name: 'Change-of-direction runs', phase: 'prepare', sessions: ['football'], seconds: 30, sides: false,
+      cues: ['Jog forward about 5 m, plant your foot and change direction.', "Build up your speed a little each time, but don't go all-out."] },
+
+    // ---------- EASE DOWN (all sessions) ----------
+    { id: 'easy-walk', name: 'Easy walk', phase: 'easedown', sessions: 'all', seconds: 60, sides: false,
+      cues: ['Walk at a relaxed pace and let your breathing settle.', 'If you have just been running, start with a slow jog and ease down to a walk.'] },
+    { id: 'slow-march-arms', name: 'Slow march with arm raises', phase: 'easedown', sessions: 'all', seconds: 30, sides: false,
+      cues: ['March slowly on the spot.', 'Raise your arms overhead as you breathe in and lower them as you breathe out.'] },
+    { id: 'deep-breaths', name: 'Standing deep breaths', phase: 'easedown', sessions: 'all', seconds: 30, sides: false,
+      cues: ['Stand tall with your feet hip-width apart and shoulders relaxed.', 'Breathe in slowly through your nose, then breathe out for a little longer through your mouth.'] },
+
+    // ---------- STRETCH (holds: 20 s per side, or 30 s for both sides together) ----------
+    { id: 'st-shoulder', name: 'Cross-body shoulder stretch', phase: 'stretch', sessions: ['badminton'], seconds: 40, sides: true, targets: ['shoulders'],
+      cues: ['Bring one arm across your chest at shoulder height.', 'Use the other hand to ease it closer until you feel a gentle stretch in the back of the shoulder.'] },
+    { id: 'st-triceps', name: 'Overhead triceps stretch', phase: 'stretch', sessions: ['gym'], seconds: 40, sides: true, targets: ['triceps'],
+      cues: ['Reach one arm overhead and bend the elbow so your hand drops behind your head.', 'Use the other hand to ease the elbow back gently.'] },
+    { id: 'st-chest', name: 'Wall chest stretch', phase: 'stretch', sessions: ['gym', 'hiit'], seconds: 40, sides: true, targets: ['chest'],
+      cues: ['Place one forearm against a wall or door frame, elbow at shoulder height.', 'Turn your body slowly away from the wall until you feel a stretch across your chest.'] },
+    { id: 'st-forearm', name: 'Prayer stretch (forearms)', phase: 'stretch', sessions: ['badminton'], seconds: 30, sides: false, targets: ['forearms'],
+      cues: ['Press your palms together in front of your chest, fingers pointing up.', 'Slowly lower your hands, keeping your palms together, until you feel a stretch in your forearms.'] },
+    { id: 'st-calf', name: 'Wall calf stretch', phase: 'stretch', sessions: ['running', 'badminton', 'football'], seconds: 40, sides: true, targets: ['calves'],
+      cues: ['Place your hands on a wall and step one foot back.', 'Keep the back leg straight and its heel down, and lean in until you feel the calf stretch.'] },
+    { id: 'st-quad', name: 'Standing quad stretch', phase: 'stretch', sessions: 'all', seconds: 40, sides: true, targets: ['quads'],
+      cues: ['Hold a wall for balance and bend one knee, bringing your heel towards your bottom.', 'Hold your ankle and keep your knees close together.'] },
+    { id: 'st-hipflexor', name: 'Kneeling hip flexor stretch', phase: 'stretch', sessions: ['running', 'football', 'hiit'], seconds: 40, sides: true, targets: ['hip flexors'],
+      cues: ['Kneel on one knee with the other foot flat in front of you.', 'Tuck your hips under and shift forward gently until you feel a stretch at the front of the back hip.'],
+      caution: 'Kneel on something soft.' },
+    { id: 'st-hamstring', name: 'Seated hamstring stretch', phase: 'stretch', sessions: 'all', seconds: 30, sides: false, targets: ['hamstrings'],
+      cues: ['Sit with both legs straight in front of you.', 'Hinge forward from your hips with a long back until you feel a stretch behind your thighs.'] },
+    { id: 'st-groin', name: 'Butterfly stretch', phase: 'stretch', sessions: ['football'], seconds: 30, sides: false, targets: ['groin'],
+      cues: ['Sit tall with the soles of your feet together and knees out to the sides.', 'Let your knees relax towards the floor; press gently with your elbows if you want more.'] },
+    { id: 'st-childpose', name: "Child's pose", phase: 'stretch', sessions: ['running', 'gym', 'hiit'], seconds: 30, sides: false, targets: ['back'],
+      cues: ['Kneel and sit back towards your heels.', 'Walk your hands forward and rest your chest down, breathing slowly.'] },
+  ];
+
+  // References cited on "The science" page (APA 7, copied from the verified list).
+  const REFERENCES = [
+    { key: 'behm2016', doi: '10.1139/apnm-2015-0235',
+      apa: 'Behm, D. G., Blazevich, A. J., Kay, A. D., &amp; McHugh, M. (2016). Acute effects of muscle stretching on physical performance, range of motion, and injury incidence in healthy active individuals: A systematic review. <i>Applied Physiology, Nutrition, and Metabolism, 41</i>(1), 1–11. https://doi.org/10.1139/apnm-2015-0235' },
+    { key: 'bishop2003a', doi: '10.2165/00007256-200333060-00005',
+      apa: 'Bishop, D. (2003a). Warm up I: Potential mechanisms and the effects of passive warm up on exercise performance. <i>Sports Medicine, 33</i>(6), 439–454. https://doi.org/10.2165/00007256-200333060-00005' },
+    { key: 'bishop2003b', doi: '10.2165/00007256-200333070-00002',
+      apa: 'Bishop, D. (2003b). Warm up II: Performance changes following active warm up and how to structure the warm up. <i>Sports Medicine, 33</i>(7), 483–498. https://doi.org/10.2165/00007256-200333070-00002' },
+    { key: 'emery2022', doi: '10.2519/jospt.2022.10959',
+      apa: 'Emery, C. A., Owoeye, O. B. A., Räisänen, A. M., Befus, K., Hubkarao, T., Palacios-Derflingher, L., &amp; Pasanen, K. (2022). The “SHRed Injuries Basketball” neuromuscular training warm-up program reduces ankle and knee injury rates by 36% in youth basketball. <i>Journal of Orthopaedic &amp; Sports Physical Therapy, 52</i>(1), 40–48. https://doi.org/10.2519/jospt.2022.10959' },
+    { key: 'fradkin2001', doi: '10.1136/bjsm.35.2.125',
+      apa: 'Fradkin, A. J., Finch, C. F., &amp; Sherman, C. A. (2001). Warm up practices of golfers: Are they adequate? <i>British Journal of Sports Medicine, 35</i>(2), 125–127. https://doi.org/10.1136/bjsm.35.2.125' },
+    { key: 'fradkin2003', doi: '10.1016/S1440-2440(03)80256-6',
+      apa: 'Fradkin, A. J., Finch, C. F., &amp; Sherman, C. A. (2003). Warm-up attitudes and behaviours of amateur golfers. <i>Journal of Science and Medicine in Sport, 6</i>(2), 210–215. https://doi.org/10.1016/S1440-2440(03)80256-6' },
+    { key: 'fradkin2010', doi: '10.1519/JSC.0b013e3181c643a0',
+      apa: 'Fradkin, A. J., Zazryn, T. R., &amp; Smoliga, J. M. (2010). Effects of warming-up on physical performance: A systematic review with meta-analysis. <i>Journal of Strength and Conditioning Research, 24</i>(1), 140–148. https://doi.org/10.1519/JSC.0b013e3181c643a0' },
+    { key: 'garber2011', doi: '10.1249/MSS.0b013e318213fefb',
+      apa: 'Garber, C. E., Blissmer, B., Deschenes, M. R., Franklin, B. A., Lamonte, M. J., Lee, I.-M., Nieman, D. C., &amp; Swain, D. P. (2011). Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: Guidance for prescribing exercise. <i>Medicine &amp; Science in Sports &amp; Exercise, 43</i>(7), 1334–1359. https://doi.org/10.1249/MSS.0b013e318213fefb' },
+    { key: 'herman2012', doi: '10.1186/1741-7015-10-75',
+      apa: 'Herman, K., Barton, C., Malliaras, P., &amp; Morrissey, D. (2012). The effectiveness of neuromuscular warm-up strategies, that require no additional equipment, for preventing lower limb injuries during sports participation: A systematic review. <i>BMC Medicine, 10</i>, Article 75. https://doi.org/10.1186/1741-7015-10-75' },
+    { key: 'mcgowan2015', doi: '10.1007/s40279-015-0376-x',
+      apa: 'McGowan, C. J., Pyne, D. B., Thompson, K. G., &amp; Rattray, B. (2015). Warm-up strategies for sport and exercise: Mechanisms and applications. <i>Sports Medicine, 45</i>(11), 1523–1546. https://doi.org/10.1007/s40279-015-0376-x' },
+    { key: 'opplert2018', doi: '10.1007/s40279-017-0797-9',
+      apa: 'Opplert, J., &amp; Babault, N. (2018). Acute effects of dynamic stretching on muscle flexibility and performance: An analysis of the current literature. <i>Sports Medicine, 48</i>(2), 299–325. https://doi.org/10.1007/s40279-017-0797-9' },
+    { key: 'vanhooren2018', doi: '10.1007/s40279-018-0916-2',
+      apa: 'Van Hooren, B., &amp; Peake, J. M. (2018). Do we need a cool-down after exercise? A narrative review of the psychophysiological effects and the effects on performance, injuries and the long-term adaptive response. <i>Sports Medicine, 48</i>(7), 1575–1595. https://doi.org/10.1007/s40279-018-0916-2' },
+    { key: 'vanmechelen1993', doi: '10.1177/036354659302100513',
+      apa: 'van Mechelen, W., Hlobil, H., Kemper, H. C. G., Voorn, W. J., &amp; de Jongh, H. R. (1993). Prevention of running injuries by warm-up, cool-down, and stretching exercises. <i>The American Journal of Sports Medicine, 21</i>(5), 711–719. https://doi.org/10.1177/036354659302100513' },
+  ];
+
+  const FEEDBACK_URL = ''; // group's Google Form link goes here
+  const ABOUT = { course: '', group: '' }; // optional; shown on the About page only if filled
+
+  const MODE_LABEL = { warmup: 'warm-up', cooldown: 'cool-down' };
+  const INTRO_SECONDS = 3;
+
+  function buildRoutine(mode, sessionId, length) {
+    const plans = PLANS[mode];
+    if (!plans) throw new Error('Unknown mode: ' + mode);
+    const session = SESSIONS.find((s) => s.id === sessionId);
+    if (!session) throw new Error('Unknown session: ' + sessionId);
+    const len = mode === 'cooldown' ? 'standard' : length;
+    const plan = plans[len];
+    if (!plan) throw new Error('Unknown length: ' + length);
+
+    const phases = plan.map(([phaseId, target]) => {
+      const p = PHASES[phaseId];
+      const picked = [];
+      let used = 0;
+      for (const e of EXERCISES) {
+        if (e.phase !== phaseId) continue;
+        if (e.sessions !== 'all' && !e.sessions.includes(sessionId)) continue;
+        if (len === 'quick' && e.standardOnly) continue;
+        if (used + e.seconds <= target) { picked.push(e); used += e.seconds; }
+      }
+      if (used !== target) {
+        throw new Error(`library cannot fill ${phaseId} for ${sessionId}/${len} (${used}/${target} s)`);
+      }
+      return { id: phaseId, name: p.name, why: p.why, cite: p.cite, intensity: p.intensity, seconds: target, exercises: picked };
+    });
+
+    return {
+      mode,
+      sessionId,
+      length: len,
+      title: `${session.label} ${MODE_LABEL[mode]}`,
+      totalSeconds: phases.reduce((t, p) => t + p.seconds, 0),
+      phases,
+    };
+  }
+
+  function flattenRoutine(routine) {
+    const steps = [];
+    routine.phases.forEach((phase, phaseIdx) => {
+      steps.push({ kind: 'intro', phaseIdx, seconds: INTRO_SECONDS });
+      for (const exercise of phase.exercises) {
+        steps.push({
+          kind: 'exercise',
+          phaseIdx,
+          exercise,
+          seconds: exercise.seconds,
+          switchAt: exercise.sides ? exercise.seconds / 2 : null,
+        });
+      }
+    });
+    return steps;
+  }
+
+  // Index of the exercise before step i (intros skipped); the first exercise if there is none.
+  function backIndex(steps, i) {
+    for (let j = i - 1; j >= 0; j--) if (steps[j].kind === 'exercise') return j;
+    return steps.findIndex((s) => s.kind === 'exercise');
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+
+  globalThis.WCB = {
+    SESSIONS, PHASES, PLANS, EXERCISES, REFERENCES, FEEDBACK_URL, ABOUT,
+    buildRoutine, flattenRoutine, backIndex, formatTime,
+  };
+})();
+</script>
+<script id="ui">
+/* ==========================================================================
+   USER INTERFACE: screens, routing (location.hash) and the follow-along player
+   ========================================================================== */
+(function () {
+  'use strict';
+  const W = globalThis.WCB;
+  const app = document.getElementById('app');
+  const SAFETY = 'Stop if you feel pain, dizziness or chest discomfort.';
+  const MODE_NAME = { warmup: 'Warm-up', cooldown: 'Cool-down' };
+
+  const isSession = (id) => W.SESSIONS.some((s) => s.id === id);
+  const isLength = (l) => l === 'quick' || l === 'standard';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const minutes = (sec) => (sec % 60 === 0 ? sec / 60 : (sec / 60).toFixed(1)) + ' min';
+  const sessionLabel = (id) => W.SESSIONS.find((s) => s.id === id).label;
+  const safetyBox = () => `<p class="safety" role="note"><strong>&#9888;</strong> ${esc(SAFETY)}</p>`;
+  const topBar = (backHref, backText, stepText) =>
+    `<div class="top"><a href="${backHref}">&lsaquo; ${esc(backText)}</a>${stepText ? `<span class="step">${esc(stepText)}</span>` : ''}</div>`;
+
+  function render(html, title) {
+    app.innerHTML = html;
+    document.title = title ? `${title} · Warm-Up & Cool-Down Builder` : 'Warm-Up & Cool-Down Builder';
+    window.scrollTo(0, 0);
+    const h = app.querySelector('h1');
+    if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+  }
+
+  // ---------- S1 Home ----------
+  function home() {
+    render(`
+      <h1>Warm-Up &amp; Cool-Down Builder</h1>
+      <p class="sub">Ready-to-follow routines for UM students.</p>
+      <a class="btn warm" href="#/warmup">Warm up<small>before exercise</small></a>
+      <a class="btn cool" href="#/cooldown">Cool down<small>after exercise</small></a>
+      ${safetyBox()}
+      <nav class="links"><a href="#/science">The science</a> &middot; <a href="#/about">About</a></nav>`);
+  }
+
+  // ---------- S2 Session type ----------
+  function pickSession(mode) {
+    const total = mode === 'warmup' ? 3 : 2;
+    render(`
+      ${topBar('#/', 'Home', `${MODE_NAME[mode]} · step 1 of ${total}`)}
+      <h1>What's your session today?</h1>
+      ${W.SESSIONS.map((s) => `<a class="btn choice" href="#/${mode}/${s.id}">${esc(s.label)}</a>`).join('')}`,
+      MODE_NAME[mode]);
+  }
+
+  // ---------- S3 Length (warm-up only) ----------
+  function pickLength(sessionId) {
+    const opt = (len, label) => {
+      const plan = W.PLANS.warmup[len];
+      const total = plan.reduce((t, [, s]) => t + s, 0);
+      const parts = plan.map(([id, s]) => `${W.PHASES[id].name.split(' ')[0]} ${s / 60}`).join(' · ');
+      return `<a class="btn choice" href="#/warmup/${sessionId}/${len}">${label} · ${minutes(total)}<small>${esc(parts)} min</small></a>`;
+    };
+    render(`
+      ${topBar('#/warmup', 'Back', 'Warm-up · step 2 of 3')}
+      <h1>How much time do you have?</h1>
+      <p class="sub">${esc(sessionLabel(sessionId))}</p>
+      ${opt('quick', 'Quick')}
+      ${opt('standard', 'Standard')}`,
+      'Warm-up');
+  }
+
+  // ---------- S4 Overview ----------
+  function overview(mode, sessionId, length) {
+    const r = W.buildRoutine(mode, sessionId, length);
+    const back = mode === 'warmup' ? `#/warmup/${sessionId}` : '#/cooldown';
+    const playHash = mode === 'warmup' ? `#/play/warmup/${sessionId}/${r.length}` : `#/play/cooldown/${sessionId}`;
+    const moves = r.phases.reduce((t, p) => t + p.exercises.length, 0);
+    render(`
+      ${topBar(back, 'Back', `${MODE_NAME[mode]} · step ${mode === 'warmup' ? '3 of 3' : '2 of 2'}`)}
+      <h1>${esc(r.title)}</h1>
+      <p class="sub">${minutes(r.totalSeconds)} · ${r.phases.length} phases · ${moves} moves</p>
+      ${r.phases.map((p, i) => `
+        <section class="phase">
+          <div class="phase-head"><span>${i + 1} ${esc(p.name)}</span><span>${minutes(p.seconds)}</span></div>
+          <p class="why"><strong>Why:</strong> ${esc(p.why)}</p>
+          <p class="hint">${esc(p.intensity)}</p>
+          <ul class="moves">${p.exercises.map((e) => `<li>${esc(e.name)}${e.sides ? ' <span class="tag">(both sides)</span>' : ''}</li>`).join('')}</ul>
+        </section>`).join('')}
+      <div class="sticky"><a class="btn center" data-start href="${playHash}">Start</a></div>
+      ${safetyBox()}`,
+      r.title);
+  }
+
+  // ---------- S6 Finish ----------
+  function done(mode, sessionId) {
+    if (mode === 'warmup') {
+      render(`
+        <h1>You're ready.</h1>
+        <p class="sub">Start your session within about 5–10 minutes. After your session, come back for your cool-down.</p>
+        <a class="btn cool" href="#/cooldown/${sessionId}">Cool down &rarr;<small>${esc(sessionLabel(sessionId))} · 5 min</small></a>
+        <nav class="links"><a href="#/">Home</a> &middot; <a href="#/science">The science</a></nav>`,
+        'Warm-up done');
+    } else {
+      render(`
+        <h1>Well done.</h1>
+        <p class="sub">Your cool-down is complete.</p>
+        ${W.FEEDBACK_URL ? `<a class="btn center" href="${esc(W.FEEDBACK_URL)}" target="_blank" rel="noopener">Give feedback</a>` : ''}
+        <a class="btn choice center" href="#/science">The science behind it</a>
+        <nav class="links"><a href="#/">Home</a></nav>`,
+        'Cool-down done');
+    }
+  }
+
+  // ---------- S7 / S8 (filled in later) ----------
+  function science() {
+    render(`${topBar('#/', 'Home')}<article class="prose">${document.getElementById('science').innerHTML}</article>`, 'The science');
+    const cards = (ids) => ids.map((id) => {
+      const p = W.PHASES[id];
+      return `<section class="phase"><div class="phase-head"><span>${esc(p.name)}</span></div>
+        <p class="why">${esc(p.why)}</p><p class="cite">(${esc(p.cite)})</p></section>`;
+    }).join('');
+    app.querySelector('[data-phases="warmup"]').innerHTML = cards(['raise', 'mobilise', 'prepare']);
+    app.querySelector('[data-phases="cooldown"]').innerHTML = cards(['easedown', 'stretch']);
+    app.querySelector('[data-refs]').innerHTML = W.REFERENCES.map((r) => {
+      const url = 'https://doi.org/' + r.doi;
+      return `<li>${r.apa.replace(url, `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`)}</li>`;
+    }).join('');
+  }
+
+  function about() {
+    const A = W.ABOUT;
+    render(`
+      ${topBar('#/', 'Home')}
+      <h1>About</h1>
+      <p>A student prototype that builds warm-up and cool-down routines for different exercise sessions.</p>
+      <p class="safety" role="note"><strong>&#9888;</strong> General guidance only, not medical advice. ${esc(SAFETY)}</p>
+      <h2>How it works</h2>
+      <p>Choose a warm-up or cool-down, your session type and, for warm-ups, how much time you have. The routine comes from a fixed set of rules, so the same choices always give the same routine.</p>
+      <p>There is no sign-up and nothing is stored: the page collects no personal information. Once it has loaded, it keeps working without an internet connection.</p>
+      ${A.course ? `<p><strong>Course:</strong> ${esc(A.course)}</p>` : ''}
+      ${A.group ? `<p><strong>Group:</strong> ${esc(A.group)}</p>` : ''}
+      <nav class="links"><a href="#/science">The science</a> &middot; <a href="#/">Home</a></nav>`,
+      'About');
+  }
+
+  // ---------- S5 Player ----------
+  const SPEED = Math.max(1, Number(new URLSearchParams(location.search).get('speed')) || 1); // test/rehearsal only
+  let P = null; // player state while a routine is running
+  window.__wcbTimer = null;
+  let wakeLock = null;
+  let audioCtx = null;
+  let soundOn = true;
+
+  function initAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !audioCtx) audioCtx = new AC();
+      if (audioCtx && audioCtx.state !== 'running') {
+        const r = audioCtx.resume();
+        if (r && r.catch) r.catch(() => {});
+      }
+    } catch (err) { audioCtx = null; }
+  }
+  function beep() {
+    if (!soundOn || !audioCtx) return;
+    try {
+      const t = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.3, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t); o.stop(t + 0.22);
+    } catch (err) { /* sound is optional */ }
+  }
+  function flash() {
+    const el = app.querySelector('.player');
+    if (!el) return;
+    el.classList.remove('flash');
+    void el.offsetWidth; // restart the animation
+    el.classList.add('flash');
+  }
+  function cue() {
+    flash();
+    beep();
+    try { if (soundOn && navigator.vibrate) navigator.vibrate(150); } catch (err) { /* optional */ }
+  }
+
+  let wakePending = false;
+  async function requestWakeLock() {
+    if (!P || wakeLock || wakePending || document.hidden) return;
+    if (!navigator.wakeLock) { setWakeNote(true); return; }
+    wakePending = true;
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      if (!P) { lock.release(); return; }
+      wakeLock = lock;
+      setWakeNote(false);
+      lock.addEventListener('release', () => { if (wakeLock === lock) wakeLock = null; });
+    } catch (err) {
+      setWakeNote(true); // refused: carry on, but tell the user
+    } finally {
+      wakePending = false;
+    }
+  }
+  const WAKE_NOTE = 'Your screen may turn off during the routine. If it does, the timer pauses. To avoid this, open the page in Safari or Chrome, or set your screen lock to a longer time.';
+  function setWakeNote(on) {
+    if (!P) return;
+    P.noWake = on;
+    const el = app.querySelector('[data-live="wake"]');
+    if (el) el.hidden = !on;
+  }
+  function releaseWakeLock() {
+    try { if (wakeLock) wakeLock.release(); } catch (err) { /* ignore */ }
+    wakeLock = null;
+  }
+
+  function stopPlayer() {
+    if (window.__wcbTimer) clearInterval(window.__wcbTimer);
+    window.__wcbTimer = null;
+    P = null;
+    releaseWakeLock();
+  }
+
+  function play(mode, sessionId, length, n) {
+    let routine;
+    if (mode === 'warmup' && isSession(sessionId) && isLength(length) && n === 4) routine = W.buildRoutine('warmup', sessionId, length);
+    else if (mode === 'cooldown' && isSession(sessionId) && n === 3) routine = W.buildRoutine('cooldown', sessionId);
+    else return false;
+    const overviewHash = mode === 'warmup' ? `#/warmup/${sessionId}/${length}` : `#/cooldown/${sessionId}`;
+    startPlayer(routine, overviewHash, `#/done/${mode}/${sessionId}`);
+    return true;
+  }
+
+  function startPlayer(routine, overviewHash, doneHash) {
+    stopPlayer();
+    const steps = W.flattenRoutine(routine);
+    const exerciseTotal = steps.reduce((t, s) => t + (s.kind === 'exercise' ? s.seconds : 0), 0);
+    P = { routine, steps, exerciseTotal, overviewHash, doneHash, i: 0, paused: false, remaining: 0, endsAt: 0, switched: false };
+    document.title = `${routine.title} · Warm-Up & Cool-Down Builder`;
+    enterStep(0, false);
+    window.__wcbTimer = setInterval(tick, 250);
+    requestWakeLock();
+  }
+
+  function enterStep(i, withCue) {
+    const st = P.steps[i];
+    P.i = i;
+    P.remaining = st.seconds;
+    P.endsAt = Date.now() + (st.seconds * 1000) / SPEED;
+    P.switched = false;
+    drawStep();
+    if (withCue) cue();
+  }
+
+  function tick() {
+    if (!P || P.paused) return;
+    const st = P.steps[P.i];
+    const rem = ((P.endsAt - Date.now()) * SPEED) / 1000;
+    P.remaining = Math.max(0, rem);
+    if (st.switchAt !== null && st.switchAt !== undefined && !P.switched && P.remaining <= st.switchAt) {
+      P.switched = true;
+      cue();
+    }
+    if (rem <= 0) { advance(); return; }
+    updateLive();
+  }
+
+  function advance() {
+    if (!P) return;
+    if (P.i + 1 >= P.steps.length) { finish(); return; }
+    const next = P.steps[P.i + 1];
+    enterStep(P.i + 1, next.kind === 'exercise');
+  }
+
+  function finish() {
+    const target = P.doneHash;
+    stopPlayer();
+    cue();
+    location.replace(target);
+  }
+
+  function setPaused(paused) {
+    if (!P || P.paused === paused) return;
+    if (paused) {
+      P.remaining = Math.max(0, ((P.endsAt - Date.now()) * SPEED) / 1000);
+      P.paused = true;
+    } else {
+      P.endsAt = Date.now() + (P.remaining * 1000) / SPEED;
+      P.paused = false;
+    }
+    const b = app.querySelector('[data-act="pause"]');
+    if (b) b.textContent = P.paused ? 'Resume' : 'Pause';
+    updateLive();
+  }
+
+  function elapsedFraction() {
+    let done = 0;
+    for (let j = 0; j < P.i; j++) if (P.steps[j].kind === 'exercise') done += P.steps[j].seconds;
+    const st = P.steps[P.i];
+    if (st.kind === 'exercise') done += st.seconds - P.remaining;
+    return Math.min(1, done / P.exerciseTotal);
+  }
+
+  function statusText(st) {
+    if (P.paused) return 'Paused';
+    if (st.kind !== 'exercise' || st.switchAt === null) return '';
+    return P.switched ? 'Switch sides' : 'First side';
+  }
+
+  function nextExerciseName() {
+    for (let j = P.i + 1; j < P.steps.length; j++) {
+      if (P.steps[j].kind === 'exercise') return P.steps[j].exercise.name;
+    }
+    return 'Finish';
+  }
+
+  function drawStep() {
+    const st = P.steps[P.i];
+    const phase = P.routine.phases[st.phaseIdx];
+    const nPhases = P.routine.phases.length;
+    const head = `
+      <div class="p-top">
+        <span class="p-phase">Phase ${st.phaseIdx + 1}/${nPhases} · ${esc(phase.name)}</span>
+        <span class="p-tools">
+          <button type="button" data-act="sound" aria-pressed="${soundOn}">Sound ${soundOn ? 'on' : 'off'}</button>
+          <button type="button" data-act="end">End</button>
+        </span>
+      </div>
+      <div class="progress" aria-hidden="true"><i style="width:${(elapsedFraction() * 100).toFixed(1)}%"></i></div>`;
+    const controls = (skipLabel) => `
+      <div class="controls">
+        <button type="button" data-act="back"${W.backIndex(P.steps, P.i) > P.i ? ' disabled' : ''}>&lsaquo; Back</button>
+        <button type="button" data-act="pause" class="main">${P.paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" data-act="skip">${skipLabel} &rsaquo;</button>
+      </div>`;
+    let body;
+    if (st.kind === 'intro') {
+      body = `
+        <p class="kicker">Phase ${st.phaseIdx + 1} of ${nPhases} · ${minutes(phase.seconds)}</p>
+        <h1 class="ex-name">${esc(phase.name)}</h1>
+        <p><strong>Why:</strong> ${esc(phase.why)}</p>
+        <p class="hint">${esc(phase.intensity)}</p>
+        <p class="wake-note" data-live="wake"${P.noWake ? '' : ' hidden'}>${esc(WAKE_NOTE)}</p>
+        <div class="dock">
+          <p class="status" data-live="status">${statusText(st)}</p>
+          <div class="timer small" data-live="timer" role="timer">${Math.ceil(P.remaining)}</div>
+          ${controls('Start')}
+        </div>
+        <p class="next">First: ${esc(phase.exercises[0].name)}</p>`;
+    } else {
+      const e = st.exercise;
+      body = `
+        <h1 class="ex-name">${esc(e.name)}</h1>
+        ${e.sides ? `<p class="hint">${st.switchAt} s each side</p>` : ''}
+        <ul class="cues">${e.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+        ${e.caution ? `<p class="caution">${esc(e.caution)}</p>` : ''}
+        <div class="dock">
+          <p class="status" data-live="status" aria-live="polite">${statusText(st)}</p>
+          <div class="timer" data-live="timer" role="timer">${W.formatTime(P.remaining)}</div>
+          ${controls('Skip')}
+        </div>
+        <p class="next">Next: ${esc(nextExerciseName())}</p>`;
+    }
+    render(`<div class="player">${head}${body}<p class="safety" role="note"><strong>&#9888;</strong> ${esc(SAFETY)}</p></div>`, P.routine.title);
+  }
+
+  function updateLive() {
+    const st = P.steps[P.i];
+    const t = app.querySelector('[data-live="timer"]');
+    if (t) t.textContent = st.kind === 'intro' ? String(Math.ceil(P.remaining)) : W.formatTime(P.remaining);
+    const s = app.querySelector('[data-live="status"]');
+    if (s && s.textContent !== statusText(st)) s.textContent = statusText(st);
+    const bar = app.querySelector('.progress > i');
+    if (bar) bar.style.width = (elapsedFraction() * 100).toFixed(1) + '%';
+  }
+
+  app.addEventListener('click', (ev) => {
+    if (ev.target.closest('[data-start]')) { initAudio(); return; }
+    const btn = ev.target.closest('[data-act]');
+    if (!btn || !P) return;
+    initAudio();
+    const act = btn.getAttribute('data-act');
+    if (act === 'pause') setPaused(!P.paused);
+    else if (act === 'skip') advance();
+    else if (act === 'back') { const j = W.backIndex(P.steps, P.i); if (j <= P.i) enterStep(j, false); }
+    else if (act === 'sound') {
+      soundOn = !soundOn;
+      btn.textContent = `Sound ${soundOn ? 'on' : 'off'}`;
+      btn.setAttribute('aria-pressed', String(soundOn));
+    } else if (act === 'end') location.replace(P.overviewHash);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (!P) return;
+    if (document.hidden) setPaused(true);
+    else requestWakeLock();
+  });
+
+  // ---------- Router ----------
+
+  function show(parts) {
+    const [a, b, c, d] = parts;
+    const n = parts.length;
+    document.body.classList.toggle('cool', a === 'cooldown' || b === 'cooldown');
+    if (n === 0) return home(), true;
+    if (a === 'science' && n === 1) return science(), true;
+    if (a === 'about' && n === 1) return about(), true;
+    if ((a === 'warmup' || a === 'cooldown') && n === 1) return pickSession(a), true;
+    if (a === 'warmup' && isSession(b) && n === 2) return pickLength(b), true;
+    if (a === 'warmup' && isSession(b) && isLength(c) && n === 3) return overview('warmup', b, c), true;
+    if (a === 'cooldown' && isSession(b) && n === 2) return overview('cooldown', b), true;
+    if (a === 'play') return play(b, c, d, n);
+    if (a === 'done' && (b === 'warmup' || b === 'cooldown') && isSession(c) && n === 3) return done(b, c), true;
+    return false;
+  }
+
+  function route() {
+    stopPlayer();
+    const parts = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/').filter(Boolean);
+    let ok = false;
+    try { ok = show(parts); } catch (err) { console.error(err); }
+    if (!ok) location.replace('#/');
+  }
+
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
