@@ -73,6 +73,13 @@ p { margin: 0 0 12px; }
 .ex-name { font-size: 1.75rem; font-weight: 800; line-height: 1.15; margin: 2px 0 10px; }
 .cues { padding-left: 22px; margin: 0 0 10px; font-size: 1.06rem; }
 .cues li { margin-bottom: 6px; }
+.demo { position: relative; height: min(30vh, 220px); margin: 0 0 12px; background: #ffffff;
+        border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.demo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.demo.two img + img { animation: demo-swap 2.4s linear infinite; }
+@keyframes demo-swap { 0%, 49.99% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .demo.two img + img { animation: none; opacity: 0; } }
+.credits { padding-left: 20px; font-size: 0.92rem; }
 .caution { font-size: 0.92rem; color: var(--alert); }
 .dock { position: sticky; bottom: 0; margin-top: auto; background: var(--bg); padding: 4px 0 calc(2px + env(safe-area-inset-bottom)); }
 .status { text-align: center; font-weight: 800; font-size: 1.2rem; color: var(--accent); min-height: 1.6em; margin: 0; }
@@ -128,6 +135,10 @@ p { margin: 0 0 12px; }
 
 <h2>Safety</h2>
 <p>Exercise guidelines for healthy adults recommend progressing gradually (Garber et al., 2011). Each routine here starts easy and builds up step by step. Stop if you feel pain, dizziness or chest discomfort. This tool gives general guidance only and is not medical advice.</p>
+
+<h2>Image credits</h2>
+<p>Demonstration pictures come from two open exercise databases, free-exercise-db (github.com/yuhonas/free-exercise-db) and wger (wger.de). Moves without a picture that matches their cues are described in words only.</p>
+<ul class="credits" data-credits></ul>
 
 <h2>References</h2>
 <ol class="refs" data-refs></ol>
@@ -335,6 +346,29 @@ p { margin: 0 0 12px; }
       cues: ['Kneel and sit back towards your heels.', 'Walk your hands forward and rest your chest down, breathing slowly.'] },
   ];
 
+  // Demonstration images (prototype/img/<id>-<n>.jpg): [source, frames, author].
+  // Only moves whose picture matches the cues; the others stay text-only.
+  const MEDIA = {
+    'march': ['wger', 1], 'step-jacks': ['wger', 1],
+    'arm-circles': ['fedb', 2], 'leg-swings-fb': ['fedb', 2], 'leg-swings-side': ['fedb', 2],
+    'arm-swings': ['fedb', 2], 'open-gate': ['fedb', 2], 'inchworm': ['fedb', 2],
+    'calf-raises': ['wger', 1, 'erikocobra'], 'wrist-circles': ['fedb', 2], 'glute-bridges': ['fedb', 2],
+    'high-knees': ['wger', 1], 'a-skips': ['fedb', 2], 'bw-squats': ['fedb', 2],
+    'incline-pushups': ['fedb', 2], 'reverse-lunges': ['wger', 1, 'philip'], 'bird-dog': ['wger', 1, 'Settebello'],
+    'slow-climbers': ['fedb', 2], 'st-shoulder': ['fedb', 2], 'st-triceps': ['fedb', 2],
+    'st-calf': ['fedb', 2], 'st-quad': ['wger', 1, 'Davidgj32'], 'st-hipflexor': ['fedb', 2],
+    'st-childpose': ['fedb', 2],
+  };
+  const MEDIA_SOURCES = { fedb: 'free-exercise-db', wger: 'wger, CC BY-SA 4.0' };
+
+  function mediaFor(id) {
+    const m = Object.prototype.hasOwnProperty.call(MEDIA, id) ? MEDIA[id] : null;
+    if (!m) return null;
+    const [src, n, author] = m;
+    const frames = Array.from({ length: n }, (_, i) => `img/${id}-${i + 1}.jpg`);
+    return { frames, credit: MEDIA_SOURCES[src] + (author ? ', ' + author : '') };
+  }
+
   // References cited on "The science" page (APA 7, copied from the verified list).
   const REFERENCES = [
     { key: 'behm2016', doi: '10.1139/apnm-2015-0235',
@@ -435,8 +469,8 @@ p { margin: 0 0 12px; }
   }
 
   globalThis.WCB = {
-    SESSIONS, PHASES, PLANS, EXERCISES, REFERENCES, FEEDBACK_URL, ABOUT,
-    buildRoutine, flattenRoutine, backIndex, formatTime,
+    SESSIONS, PHASES, PLANS, EXERCISES, REFERENCES, FEEDBACK_URL, ABOUT, MEDIA,
+    buildRoutine, flattenRoutine, backIndex, formatTime, mediaFor,
   };
 })();
 </script>
@@ -562,6 +596,22 @@ p { margin: 0 0 12px; }
       const url = 'https://doi.org/' + r.doi;
       return `<li>${r.apa.replace(url, `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a>`)}</li>`;
     }).join('');
+    const groups = new Map();
+    for (const e of W.EXERCISES) {
+      const m = W.mediaFor(e.id);
+      if (m) groups.set(m.credit, [...(groups.get(m.credit) || []), e.name]);
+    }
+    app.querySelector('[data-credits]').innerHTML = [...groups].map(([credit, names]) =>
+      `<li><strong>${esc(credit)}</strong>: ${esc(names.join(', '))}</li>`).join('');
+  }
+
+  // Demonstration picture for a move; two frames alternate via CSS. A failed load hides it.
+  function demoFigure(e) {
+    const m = W.mediaFor(e.id);
+    if (!m) return '';
+    const imgs = m.frames.map((f, i) =>
+      `<img src="${esc(f)}" alt="${i ? '' : esc(e.name) + ' demonstration'}" onerror="this.closest('figure').hidden=true">`);
+    return `<figure class="demo${m.frames.length > 1 ? ' two' : ''}">${imgs.join('')}</figure>`;
   }
 
   function about() {
@@ -791,6 +841,7 @@ p { margin: 0 0 12px; }
       const e = st.exercise;
       body = `
         <h1 class="ex-name">${esc(e.name)}</h1>
+        ${demoFigure(e)}
         ${e.sides ? `<p class="hint">${st.switchAt} s each side</p>` : ''}
         <ul class="cues">${e.cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
         ${e.caution ? `<p class="caution">${esc(e.caution)}</p>` : ''}
