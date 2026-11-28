@@ -353,7 +353,7 @@ p { margin: 0 0 12px; }
     'arm-circles': ['fedb', 2], 'leg-swings-fb': ['fedb', 2], 'leg-swings-side': ['fedb', 2],
     'arm-swings': ['fedb', 2], 'open-gate': ['fedb', 2], 'inchworm': ['fedb', 2],
     'calf-raises': ['wger', 1, 'erikocobra'], 'wrist-circles': ['fedb', 2], 'glute-bridges': ['fedb', 2],
-    'high-knees': ['wger', 1], 'a-skips': ['fedb', 2], 'bw-squats': ['fedb', 2],
+    'high-knees': ['wger', 1], 'a-skips': ['fedb', 2],
     'incline-pushups': ['fedb', 2], 'reverse-lunges': ['wger', 1, 'philip'], 'bird-dog': ['wger', 1, 'Settebello'],
     'slow-climbers': ['fedb', 2], 'st-shoulder': ['fedb', 2], 'st-triceps': ['fedb', 2],
     'st-calf': ['fedb', 2], 'st-quad': ['wger', 1, 'Davidgj32'], 'st-hipflexor': ['fedb', 2],
@@ -365,8 +365,17 @@ p { margin: 0 0 12px; }
     const m = Object.prototype.hasOwnProperty.call(MEDIA, id) ? MEDIA[id] : null;
     if (!m) return null;
     const [src, n, author] = m;
-    const frames = Array.from({ length: n }, (_, i) => `img/${id}-${i + 1}.jpg`);
+    let frames = Array.from({ length: n }, (_, i) => `img/${id}-${i + 1}.jpg`);
+    // Stretches are held still, so show only the end position instead of alternating.
+    if (EXERCISES.find((e) => e.id === id).phase === 'stretch') frames = frames.slice(-1);
     return { frames, credit: MEDIA_SOURCES[src] + (author ? ', ' + author : '') };
+  }
+
+  // New picture height (px) so the last cue clears the sticky timer; 0 means hide the picture.
+  function demoHeight(current, overlap) {
+    if (overlap <= 0) return current;
+    const h = current - overlap - 8;
+    return h >= 90 ? h : 0;
   }
 
   // References cited on "The science" page (APA 7, copied from the verified list).
@@ -470,7 +479,7 @@ p { margin: 0 0 12px; }
 
   globalThis.WCB = {
     SESSIONS, PHASES, PLANS, EXERCISES, REFERENCES, FEEDBACK_URL, ABOUT, MEDIA,
-    buildRoutine, flattenRoutine, backIndex, formatTime, mediaFor,
+    buildRoutine, flattenRoutine, backIndex, formatTime, mediaFor, demoHeight,
   };
 })();
 </script>
@@ -853,6 +862,19 @@ p { margin: 0 0 12px; }
         <p class="next">Next: ${esc(nextExerciseName())}</p>`;
     }
     render(`<div class="player">${head}${body}<p class="safety" role="note"><strong>&#9888;</strong> ${esc(SAFETY)}</p></div>`, P.routine.title);
+    fitDemo();
+  }
+
+  // Keep every cue above the sticky timer: shrink the picture, or hide it when too little room is left.
+  function fitDemo() {
+    const fig = app.querySelector('figure.demo');
+    const dock = app.querySelector('.player .dock');
+    const last = app.querySelector('.player .caution') || app.querySelector('.player .cues');
+    if (!fig || !dock || !last) return;
+    const overlap = last.getBoundingClientRect().bottom - dock.getBoundingClientRect().top;
+    const h = W.demoHeight(fig.getBoundingClientRect().height, overlap);
+    if (h === 0) fig.hidden = true;
+    else fig.style.height = h + 'px';
   }
 
   function updateLive() {
