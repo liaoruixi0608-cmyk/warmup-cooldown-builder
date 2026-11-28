@@ -192,7 +192,7 @@ p { margin: 0 0 12px; }
     },
   };
 
-  // Phase durations in seconds (placeholders until the full texts are read).
+  // Phase durations in seconds.
   const PLANS = {
     warmup: {
       quick: [['raise', 120], ['mobilise', 120], ['prepare', 60]],
@@ -646,7 +646,7 @@ p { margin: 0 0 12px; }
       <p class="safety" role="note"><strong>&#9888;</strong> General guidance only, not medical advice. ${esc(SAFETY)}</p>
       <h2>How it works</h2>
       <p>Choose a warm-up or cool-down, your session type and, for warm-ups, how much time you have. The routine comes from a fixed set of rules, so the same choices always give the same routine.</p>
-      <p>There is no sign-up and nothing is stored: the page collects no personal information. Once it has loaded, it keeps working without an internet connection.</p>
+      <p>There is no sign-up and nothing is stored: the page collects no personal information. Once loaded, its cues and timer keep working without an internet connection (pictures load when online).</p>
       ${A.course ? `<p><strong>Course:</strong> ${esc(A.course)}</p>` : ''}
       ${A.group ? `<p><strong>Group:</strong> ${esc(A.group)}</p>` : ''}
       <nav class="links"><a href="#/science">The science</a> &middot; <a href="#/">Home</a></nav>`,
@@ -951,6 +951,11 @@ p { margin: 0 0 12px; }
 
   window.addEventListener('hashchange', route);
   route();
+
+  // Keep the page and its pictures available offline (see sw.js). Not available from file://.
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
 </script>
 </body>
