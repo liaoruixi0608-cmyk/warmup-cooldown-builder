@@ -137,7 +137,7 @@ p { margin: 0 0 12px; }
 <p>Exercise guidelines for healthy adults recommend progressing gradually (Garber et al., 2011). Each routine here starts easy and builds up step by step. Stop if you feel pain, dizziness or chest discomfort. This tool gives general guidance only and is not medical advice.</p>
 
 <h2>Image credits</h2>
-<p>Demonstration pictures come from two open exercise databases, free-exercise-db (github.com/yuhonas/free-exercise-db) and wger (wger.de). Moves without a picture that matches their cues are described in words only.</p>
+<p>Most demonstration pictures were generated with Google Gemini for this prototype and checked against each move's cues. The others come from two open exercise databases, free-exercise-db (github.com/yuhonas/free-exercise-db) and wger (wger.de). Moves without a picture that matches their cues are described in words only.</p>
 <ul class="credits" data-credits></ul>
 
 <h2>References</h2>
@@ -358,8 +358,19 @@ p { margin: 0 0 12px; }
     'slow-climbers': ['fedb', 2], 'st-shoulder': ['fedb', 2], 'st-triceps': ['fedb', 2],
     'st-calf': ['fedb', 2], 'st-quad': ['wger', 1, 'Davidgj32'], 'st-hipflexor': ['fedb', 2],
     'st-childpose': ['fedb', 2],
+    // AI-generated line drawings, each checked against the move's cues.
+    'heel-digs': ['gemini', 2], 'easy-jog': ['gemini', 2], 'knee-lifts': ['gemini', 2],
+    'trunk-rotations': ['gemini', 1], 'lunge-twist': ['gemini', 2], 'hip-circles': ['gemini', 1],
+    'wall-slides': ['gemini', 2], 'knee-hugs': ['gemini', 2], 'butt-kicks': ['gemini', 1],
+    'lateral-shuffle-run': ['gemini', 2], 'build-up-1': ['gemini', 2], 'build-up-2': ['gemini', 2],
+    'bw-squats': ['gemini', 2], 'hip-hinge': ['gemini', 2], 'light-set': ['gemini', 1],
+    'practice-round': ['gemini', 2], 'split-step': ['gemini', 1], 'shadow-clears': ['gemini', 2],
+    'front-lunges-bad': ['gemini', 2], 'side-shuffles-bad': ['gemini', 1], 'chasse-back': ['gemini', 2],
+    'four-corners': ['gemini', 2], 'side-shuffles-fb': ['gemini', 2], 'backward-jog': ['gemini', 1],
+    'zigzag-jog': ['gemini', 2], 'passing-swings': ['gemini', 2], 'build-up-fb': ['gemini', 2],
+    'change-direction': ['gemini', 2], 'easy-walk': ['gemini', 1],
   };
-  const MEDIA_SOURCES = { fedb: 'free-exercise-db', wger: 'wger, CC BY-SA 4.0' };
+  const MEDIA_SOURCES = { fedb: 'free-exercise-db', wger: 'wger, CC BY-SA 4.0', gemini: 'AI-generated (Gemini)' };
 
   function mediaFor(id) {
     const m = Object.prototype.hasOwnProperty.call(MEDIA, id) ? MEDIA[id] : null;
