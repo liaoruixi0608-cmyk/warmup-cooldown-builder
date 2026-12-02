@@ -2,7 +2,7 @@
 // The first visit stores the page and every demonstration picture, so a routine
 // keeps its pictures when the phone loses signal. Bump CACHE whenever index.html
 // or a picture changes, so phones replace the old copies.
-const CACHE = 'wcb-v1';
+const CACHE = 'wcb-v2';
 const PRECACHE = [
   "./", "index.html", "img/a-skips-1.jpg", "img/a-skips-2.jpg",
   "img/arm-circles-1.jpg", "img/arm-circles-2.jpg", "img/arm-swings-1.jpg", "img/arm-swings-2.jpg",
